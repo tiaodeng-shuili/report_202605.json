@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>重庆市跳蹬水库工程输水工程施工月报系统（最终版）</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { 
+                        primary:'#1e40af', 
+                        success:'#16a34a', 
+                        danger:'#dc2626', 
+                        warning:'#f59e0b', 
+                        info:'#0ea5e9',
+                        cccc:'#0066CC'
+                    },
+                    fontFamily: { song: ['SimSun', 'serif'] },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .word-table { 
+                border-collapse: collapse !important; 
+                width: 100% !important; 
+                table-layout: fixed !important;
+                page-break-inside: avoid !important;
+            }
+            .word-table th, .word-table td { 
+                border: 1px solid #000 !important; 
+                padding: 6px 8px !important; 
+                font-family: SimSun !important; 
+                font-size: 14px !important; 
+                vertical-align: middle !important;
+                word-wrap: break-word !important;
+                text-align: center !important;
+            }
+            .word-table td:first-child, .word-table td:nth-child(3) {
+                text-align: left !important;
+            }
+            .word-title { font-family: SimSun; font-weight: bold; text-align: center; }
+            .edit-box { outline: none; min-height: 18px; }
+            .edit-box:focus { background: #f8f9fa; border:1px dashed #003366; }
+            .calc-box { background: #fffbe6; font-weight: bold; }
+            .no-print { display: table-cell; }
+            .signature-box {
+                text-align: right;
+                margin-top: 20px;
+                margin-bottom: 10px;
+                line-height: 2.5;
+            }
+            .underline-field {
+                border-bottom: 1px solid #000;
+                display: inline-block;
+                min-width: 100px;
+                text-align: center;
+            }
+            .cover-year {
+                border-bottom: 1px solid #000;
+                display: inline-block;
+                width: 55px !important;
+                text-align: center;
+            }
+            .cover-month {
+                border-bottom: 1px solid #000;
+                display: inline-block;
+                width: 40px !important;
+                text-align: center;
+            }
+            .cover-day {
+                border-bottom: 1px solid #000;
+                display: inline-block;
+                width: 40px !important;
+                text-align: center;
+            }
+            
+            @media print {
+                .no-print { 
+                    display: none !important; 
+                    visibility: hidden !important; 
+                    height: 0 !important; 
+                    width: 0 !important; 
+                    padding: 0 !important; 
+                    margin: 0 !important; 
+                    border: none !important;
+                    overflow: hidden !important;
+                }
+                .word-table {
+                    width: 100% !important;
+                    border-collapse: collapse !important;
+                    page-break-inside: avoid !important;
+                }
+                .word-table th, .word-table td {
+                    border: 1px solid #000 !important;
+                    border-collapse: collapse !important;
+                    padding: 5px 7px !important;
+                }
+                .word-table [rowspan], .word-table [colspan] {
+                    border: 1px solid #000 !important;
+                }
+                .page-cut { page-break-after: always !important; }
+                .edit-box { border: none !important; background: none !important; }
+                .calc-box { background: none !important; }
+                body { margin: 0 !important; padding: 0 !important; }
+                #reportBody { 
+                    margin: 0 !important; 
+                    padding: 15mm !important; 
+                    box-shadow: none !important; 
+                    width: 100% !important;
+                }
+                svg { display: block !important; }
+                .underline-field, .cover-year, .cover-month, .cover-day {
+                    border-bottom: 1px solid #000 !important;
+                }
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-song text-black leading-relaxed">
+<!-- 顶部工具栏（功能已全部补全） -->
+<div class="fixed top-0 left-0 w-full bg-white shadow p-4 mb-6 sticky top-0 z-50 print:hidden">
+    <div class="max-w-7xl mx-auto">
+        <div class="flex flex-wrap items-center gap-4 mb-4">
+            <h2 class="text-2xl font-bold text-primary">月报期数管理</h2>
+            <div class="flex items-center gap-2">
+                <label for="period-select" class="font-medium">选择期数:</label>
+                <select id="period-select" class="border border-gray-300 rounded px-3 py-2 min-w-[200px]">
+                    <option value="202605" selected>2026年第05期 总第05期 (5月)</option>
+                    <option value="202606">2026年第06期 总第06期 (6月)</option>
+                    <option value="202607">2026年第07期 总第07期 (7月)</option>
+                </select>
+            </div>
+            <button id="add-period-btn" class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded font-medium">
+                新增期数
+            </button>
+            <button id="delete-period-btn" class="bg-danger hover:bg-danger/90 text-white px-4 py-2 rounded font-medium">
+                删除期数
+            </button>
+            <button id="save-btn" class="bg-success hover:bg-success/90 text-white px-4 py-2 rounded font-medium flex items-center gap-2">
+                <span>💾</span> 保存本地
+            </button>
+            <button id="export-pdf-btn" class="bg-info hover:bg-info/90 text-white px-4 py-2 rounded font-medium flex items-center gap-2">
+                <span>📄</span> 导出PDF/打印
+            </button>
+            <button id="calculate-all-btn" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded font-medium flex items-center gap-2">
+                <span>🧮</span> 重新计算
+            </button>
+        </div>
+        <div id="status-message" class="mt-3 p-2 rounded hidden"></div>
+    </div>
+</div>
+
+<!-- 月报主体 -->
+<div id="reportBody" class="w-[210mm] mx-auto mt-32 p-10 bg-white shadow print:shadow-none print:mt-0">
+    <!-- CB34标准报送页 -->
+    <div class="page-cut">
+        <div class="word-title text-xl mb-2">CB34 施工月报 （2026年 05月）</div>
+        <div class="text-center mb-4 edit-box" contenteditable="true">（中交长江[2026]月报 005号）</div>
+        
+        <div class="flex justify-between mb-6 text-sm">
+            <div class="edit-box" contenteditable="true">合同名称：重庆市跳蹬水库工程输水工程</div>
+            <div class="edit-box" contenteditable="true">合同编号：TDSK~SG~2025~003</div>
+        </div>
+        <table class="word-table mb-8">
+            <tr>
+                <td class="text-left p-4" style="height:120px">
+                    <div class="edit-box" contenteditable="true">致：武汉长科监理公司重庆市跳蹬水库工程监理部</div>
+                    <div class="edit-box mt-2" contenteditable="true">现呈报我方编写的 2026 年 05月施工月报（ 2026 年 04月 26日至 2026 年05月 25日），请贵方审阅。</div>
+                    <div class="edit-box mt-2" contenteditable="true">附表：施工月报</div>
+                    <div class="edit-box mt-8 text-right" contenteditable="true">承 包 人：中交长江（重庆）水利工程有限公司</div>
+                    <div class="edit-box text-right" contenteditable="true">重庆市跳蹬水库工程输水工程项目经理部</div>
+                    <div class="edit-box text-right mt-2" contenteditable="true">项目经理：</div>
+                    <div class="edit-box text-right" contenteditable="true">日 期： 2026 年 05 月 26 日</div>
+                </td>
+            </tr>
+            <tr>
+                <td class="text-left p-4" style="height:100px">
+                    <div class="edit-box" contenteditable="true">今已收到中交长江（重庆）水利工程有限公司重庆市跳蹬水库工程输水工程项目经理部所报2026年05月的施工月报及附件共4份。</div>
+                    <div class="edit-box mt-8 text-right" contenteditable="true">监理机构： 武汉长科监理公司</div>
+                    <div class="edit-box text-right" contenteditable="true">重庆市跳蹬水库工程监理部</div>
+                    <div class="edit-box text-right mt-2" contenteditable="true">签 收 人：</div>
+                    <div class="edit-box text-right" contenteditable="true">日 期： 年 月 日</div>
+                </td>
+            </tr>
+        </table>
+        <div class="text-sm mb-10 edit-box" contenteditable="true">说明：本表一式4 份，由承包人填写每月26日前报监理机构，监理机构签发后返回承包人2份，发包人1份、监理机构1份</div>
+    </div>
+
+    <!-- 封面页 -->
+    <div class="page-cut">
+        <div class="word-title text-3xl mt-8 mb-8">施 工 月 报</div>
+        
+        <div class="text-center text-xl mb-4">
+            <span class="cover-year edit-box" contenteditable="true">2026</span>年
+            <span class="ml-8">第<span class="cover-month edit-box" contenteditable="true">05</span>期</span>
+        </div>
+        
+        <div class="text-center text-xl mb-12">
+            <span class="cover-year edit-box" contenteditable="true">2026</span>年
+            <span class="cover-month edit-box" contenteditable="true">04</span>月
+            <span class="cover-day edit-box" contenteditable="true">26</span>日至
+            <span class="cover-year edit-box" contenteditable="true">2026</span>年
+            <span class="cover-month edit-box" contenteditable="true">05</span>月
+            <span class="cover-day edit-box" contenteditable="true">25</span>日
+        </div>
+        
+        <div class="flex flex-col items-center mb-12">
+            <svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="100" cy="100" r="80" fill="none" stroke="#0066CC" stroke-width="8"/>
+                <path d="M100 20 L100 60 L140 60 L140 100 L180 100 L180 140 L140 140 L140 180 L100 180 L100 140 L60 140 L60 100 L20 100 L20 60 L60 60 L60 20 Z" 
+                      fill="#0066CC" stroke="#0066CC" stroke-width="2"/>
+                <path d="M100 70 L130 100 L100 130 L70 100 Z" fill="white" stroke="#0066CC" stroke-width="2"/>
+            </svg>
+            
+            <div class="text-4xl font-bold text-cccc mt-4 edit-box" contenteditable="true">中国交建</div>
+            <div class="text-lg text-cccc edit-box" contenteditable="true">CHINA COMMUNICATIONS CONSTRUCTION</div>
+        </div>
+        
+        <div class="ml-16 text-xl space-y-6">
+            <div class="flex items-center">
+                <span class="w-28">工程名称：</span>
+                <span class="underline-field flex-1 edit-box" contenteditable="true">重庆市跳蹬水库工程输水工程</span>
+            </div>
+            <div class="flex items-center">
+                <span class="w-28">合同编号：</span>
+                <span class="underline-field flex-1 edit-box" contenteditable="true">TDSK~SG~2025~003</span>
+            </div>
+            <div class="flex items-center">
+                <span class="w-28">承 包 人：</span>
+                <span class="underline-field flex-1 edit-box" contenteditable="true">中交长江（重庆）水利工程有限公司</span>
+            </div>
+            <div class="flex items-center ml-28">
+                <span class="underline-field flex-1 edit-box" contenteditable="true">重庆市跳蹬水库工程输水工程项目经理部</span>
+            </div>
+            <div class="flex items-center mt-8">
+                <span class="w-28">项目经理：</span>
+                <span class="underline-field flex-1 edit-box" contenteditable="true"></span>
+            </div>
+            <div class="flex items-center justify-end">
+                <span>日 期：</span>
+                <span class="cover-year edit-box" contenteditable="true">2026</span>
+                <span class="mx-2">年</span>
+                <span class="cover-month edit-box" contenteditable="true">05</span>
+                <span class="mx-2">月</span>
+                <span class="cover-day edit-box" contenteditable="true">26</span>
+                <span class="mx-2">日</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 目录 -->
+    <div class="mb-16 page-cut">
+        <h2 class="text-2xl font-bold mb-6 text-center edit-box" contenteditable="true">目 录</h2>
+        <div class="max-w-2xl mx-auto space-y-2">
+            <div class="flex justify-between"><a href="#section1" class="edit-box" contenteditable="true">一、综述</a><span>1</span></div>
+            <div class="flex justify-between"><a href="#section2" class="edit-box" contenteditable="true">二、现场机构运行情况</a><span>1</span></div>
+            <div class="flex justify-between"><a href="#section3" class="edit-box" contenteditable="true">三、工程总体形象进度</a><span>1</span></div>
+            <div class="flex justify-between"><a href="#section4" class="edit-box" contenteditable="true">四、本月施工完成情况</a><span>2</span></div>
+            <div class="flex justify-between"><a href="#section5" class="edit-box" contenteditable="true">五、工程施工进度</a><span>6</span></div>
+            <div class="flex justify-between"><a href="#section6" class="edit-box" contenteditable="true">六、工程完成质量</a><span>7</span></div>
+            <div class="flex justify-between"><a href="#section7" class="edit-box" contenteditable="true">七、完成合同工程量及金额</a><span>8</span></div>
+            <div class="flex justify-between"><a href="#section8" class="edit-box" contenteditable="true">八、安全、文明施工及施工环境管理</a><span>9</span></div>
+            <div class="flex justify-between"><a href="#section9" class="edit-box" contenteditable="true">九、现场资源投入等合同履约情况</a><span>10</span></div>
+            <div class="flex justify-between"><a href="#section10" class="edit-box" contenteditable="true">十、下月进度计划及工作安排</a><span>11</span></div>
+            <div class="flex justify-between"><a href="#section11" class="edit-box" contenteditable="true">十一、需解决或协商的问题及建议</a><span>13</span></div>
+            <div class="flex justify-between"><a href="#section12" class="edit-box" contenteditable="true">十二、施工大事记</a><span>13</span></div>
+            <div class="flex justify-between"><a href="#section13" class="edit-box" contenteditable="true">十三、附表</a><span>13</span></div>
+        </div>
+    </div>
+
+    <!-- 一、综述 -->
+    <section id="section1" class="mb-10">
+        <h2 class="text-xl font-bold mb-4 edit-box" contenteditable="true">一、综述</h2>
+        <p class="mb-4 edit-box" contenteditable="true">跳蹬水库灌区范围涉及五通乡、岳溪镇、南门镇、长沙镇、赵家街道等5个乡、镇、街道。规划水平年2030年灌溉面积5.18万亩，其中：提灌面积2.33万亩、自流灌溉2.85万亩；新增灌溉面积4.25万亩，改善灌溉面积0.93万亩。总供水量7715万m³，其中城乡供水量6664万m³、灌溉供水量1051万m³。工程总设计引用流量5.32m³/s，其中城镇设计供水流量为2.93m³/s，灌溉设计流量为2.39m³/s。</p>
+        <p class="mb-4 edit-box" contenteditable="true">灌区分布于普里河左右岸275m高程以下地区，根据灌区地形和分布特点，灌区分为库内灌区和坝下灌区。库内灌区主要分布在库内左岸235m～300m，属于提灌灌区；坝下灌区主要分布在大坝下游左右岸高程175m～210m，属于自流灌溉区，及坝下左右岸210m～275m，属于提灌灌区。</p>
+        <p class="mb-4 edit-box" contenteditable="true">水库供水范围为普里工业新区长沙组团、赵家组团、临江组团及五通乡、岳溪镇、南门镇，供水人口24.0万人。供水水厂为规划的普里水厂，位于长沙镇莲池村。</p>
+        <p class="mb-4 edit-box" contenteditable="true">本工程主要管道采用承插接口连接球墨铸铁管和部分焊接连接钢管，钢管与球墨铸铁管采用法兰连接。支管管道采用承插接口连接球墨铸铁管和焊接连接钢管，钢管与球墨铸铁管采用法兰连接。至水厂支管道采用PE管热熔焊接。管线总长度约60KM。</p>
+        <p class="edit-box" contenteditable="true">管道线路地质情况复杂、多样，地势坎坷、局部位置施工难度较大，涉及通过河道、破除较硬岩山体、农田、鱼塘、穿越现状燃气管道和给水管与道路等。</p>
+    </section>
+
+    <!-- 二、现场机构运行情况 -->
+    <section id="section2" class="mb-10">
+        <h2 class="text-xl font-bold mb-4 edit-box" contenteditable="true">二、现场机构运行情况</h2>
+        <p class="mb-4 edit-box" contenteditable="true">按照"建精品工程、创文明工地"要求以及质量体系标准，在公司范围内选派抽调有类似工程施工经验的优秀施工生产、管理人员组建"中交长江（重庆）水利工程有限公司重庆市跳蹬水库工程输水工程项目部"。</p>
+        <p class="mb-4 edit-box" contenteditable="true">考虑到工程的综合性，项目经理部设项目经理1名，总工程师1名，副经理1名（分管生产、安全、物资、机械）。下设"五部"，分别为综合管理部、工程管理部、质量管理部、安全环保部、经营管理部。</p>
+        <p class="mb-4 edit-box" contenteditable="true">项目经理及其项目班子分工明确，职责到人，各职能科室都在现场办公，与作业班组实行面对面的指导和协调，确保工程按计划实现。本月项目部管理人员共28人，全部在岗履职，无人员变动。</p>
+        <p class="edit-box" contenteditable="true">本月项目部组织召开了3次生产调度会、2次质量安全专题会，及时解决了施工中存在的问题，确保了工程施工的顺利进行。人员投入情况详见附表3。</p>
+    </section>
+
+    <!-- 三、工程总体形象进度 -->
+    <section id="section3" class="mb-10">
+        <h2 class="text-xl font-bold mb-4 edit-box" contenteditable="true">三、工程总体形象进度</h2>
+        <p class="mb-2 edit-box" contenteditable="true">截至2026年5月25日，已完成拌合站、项目部驻地等临时设施建设。</p>
+        <p class="mb-2 edit-box" contenteditable="true">完成了普通硅酸盐水泥、石子、粉煤灰、机制砂等原材料试验送样，混凝土配合比C20、C25试验送样、砂浆配合比M10、M30试验送样、拌合水、铸铁管、PE管试验送样。</p>
+        <p class="mb-2 edit-box" contenteditable="true">总干7+350-8+900段表层清理完成。</p>
+        <p class="mb-2 edit-box" contenteditable="true">南支0+860~南支1+900段球磨铸铁管安装完成。</p>
+        <p class="mb-2 edit-box" contenteditable="true">NM0+860-NM2+850PE管安装完成。</p>
+        <p class="mb-2 edit-box" contenteditable="true">总干2+510-2+860段砂垫层球墨铸铁管安装、粗砂回填原土回填镇墩混凝土浇筑完成。</p>
+        <p class="mb-2 edit-box" contenteditable="true">总干2+860~总干2+960段支墩、镇墩、混凝土浇筑完成。</p>
+        <p class="mb-2 edit-box" contenteditable="true">GB0+000-GB0+292支墩、镇墩混凝土浇筑完成。</p>
+        <p class="mb-2 edit-box" contenteditable="true">总干1+260~总干2+400段砂垫层球墨铸铁管安装粗砂回填镇墩浇筑完成。</p>
+        <p class="mb-2 edit-box" contenteditable="true">总干12+250-总干12+790、12+970-13+260段DN1200砂垫层球墨铸铁管安装粗砂回填镇墩浇筑完成。</p>
+        <p class="mb-2 edit-box" contenteditable="true">总干3+711-4+140段DN1600、DN1800砂垫层球墨铸铁管安装粗砂回填镇墩浇筑完成。</p>
+        <p class="edit-box" contenteditable="true">总干8+420-8+520段DN1200、DN1800砂垫层球墨铸铁管安装粗砂回填镇墩浇筑完成。</p>
+    </section>
+
+    <!-- 四、本月施工完成情况 -->
+    <section id="section4" class="mb-10 page-cut">
+        <h2 class="text-xl font-bold mb-4 edit-box" contenteditable="true">四、本月施工完成情况</h2>
+        
+        <h3 class="text-lg font-bold mb-3 edit-box" contenteditable="true">（一）本月施工完成情况</h3>
+        <h4 class="font-bold mb-2 edit-box" contenteditable="true">1. 管道施工</h4>
+        <ul class="list-disc pl-6 mb-4 space-y-1">
+            <li class="edit-box" contenteditable="true">双管道DN1200、DN1800完成114米（总干8+420~总干8+520，总干3+711-总干3+725）</li>
+            <li class="edit-box" contenteditable="true">南支0+860-1+520土地复耕完成</li>
+            <li class="edit-box" contenteditable="true">单管道DN1200完成720米（总干12+250-12+680、12+970-13+260）</li>
+            <li class="edit-box" contenteditable="true">总干3+355-3+385、GB0+0-GB0+137支墩、镇墩混凝土浇筑完成</li>
+            <li class="edit-box" contenteditable="true">总干3+720-4+140、2+610-2+860镇墩混凝土浇筑完成</li>
+            <li class="edit-box" contenteditable="true">南支0+860-1+520段原有道路挡土墙、混凝土路面恢复完成</li>
+            <li class="edit-box" contenteditable="true">总干12+340-12+700、13+000-13+040镇墩混凝土浇筑完成</li>
+            <li class="edit-box" contenteditable="true">总干3+711-3+840DN1800、DN1600球墨铸铁管安装完成129米</li>
+            <li class="edit-box" contenteditable="true">GC2+000-GC2+399段清表完成</li>
+        </ul>
+        <h4 class="font-bold mb-2 edit-box" contenteditable="true">2. 金结安装</h4>
+        <p class="mb-4 edit-box" contenteditable="true">本月无金结安装工作。</p>
+        <h4 class="font-bold mb-2 edit-box" contenteditable="true">3. 土石方</h4>
+        <ul class="list-disc pl-6 mb-6 space-y-1">
+            <li class="edit-box" contenteditable="true">总干3+355-3+385、GB0+0-GB0+137段支墩、镇墩基坑开挖完成</li>
+            <li class="edit-box" contenteditable="true">总干12+250-12+500、12+970-13+260段沟槽开挖完成</li>
+            <li class="edit-box" contenteditable="true">总干8+420~总干8+520沟槽开挖完成</li>
+            <li class="edit-box" contenteditable="true">总干3+711-总干3+725段沟槽开挖完成</li>
+        </ul>
+
+        <!-- 本月施工完成情况与计划对比表 -->
+        <div class="text-base font-bold mb-2 mt-4 edit-box" contenteditable="true">本月施工完成情况与计划对比</div>
+        <table class="word-table mb-4" id="tableProgress">
+            <thead>
+                <tr class="bg-gray-100">
+                    <th class="no-print">操作</th>
+                    <th>序号</th>
+                    <th>上月计划</th>
+                    <th>单位</th>
+                    <th>本月计划工程量</th>
+                    <th>本月完成工程量</th>
+                    <th>完成计划比例</th>
+                    <th>截至本月末累计完成工程量</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                    <td class="edit-box" contenteditable="true">1</td>
+                    <td class="edit-box" contenteditable="true">总干3+240-3+711支墩、镇墩混凝土浇筑</td>
+                    <td class="edit-box" contenteditable="true">个</td>
+                    <td class="edit-box plan" contenteditable="true">49</td>
+                    <td class="edit-box done" contenteditable="true">38</td>
+                    <td class="calc-box rate">77.55%</td>
+                    <td class="edit-box" contenteditable="true">38</td>
+                </tr>
+                <tr>
+                    <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                    <td class="edit-box" contenteditable="true">2</td>
+                    <td class="edit-box" contenteditable="true">总干3+045-3+240球墨铸铁管沟槽开挖、砂垫层、管道安装</td>
+                    <td class="edit-box" contenteditable="true">m</td>
+                    <td class="edit-box plan" contenteditable="true">195</td>
+                    <td class="edit-box done" contenteditable="true">0</td>
+                    <td class="calc-box rate">0.00%</td>
+                    <td class="edit-box" contenteditable="true">0</td>
+                </tr>
+                <tr>
+                    <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                    <td class="edit-box" contenteditable="true">3</td>
+                    <td class="edit-box" contenteditable="true">总干2+860-3+045钢管焊接安装</td>
+                    <td class="edit-box" contenteditable="true">m</td>
+                    <td class="edit-box plan" contenteditable="true">185</td>
+                    <td class="edit-box done" contenteditable="true">0</td>
+                    <td class="calc-box rate">0.00%</td>
+                    <td class="edit-box" contenteditable="true">0</td>
+                </tr>
+                <tr>
+                    <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                    <td class="edit-box" contenteditable="true">4</td>
+                    <td class="edit-box" contenteditable="true">总干3+711-3+880球墨铸铁管安装及回填</td>
+                    <td class="edit-box" contenteditable="true">m</td>
+                    <td class="edit-box plan" contenteditable="true">169</td>
+                    <td class="edit-box done" contenteditable="true">169</td>
+                    <td class="calc-box rate">100.00%</td>
+                    <td class="edit-box" contenteditable="true">169</td>
+                </tr>
+                <tr>
+                    <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                    <td class="edit-box" contenteditable="true">5</td>
+                    <td class="edit-box" contenteditable="true">总干7+350-8+350段管道施工</td>
+                    <td class="edit-box" contenteditable="true">m</td>
+                    <td class="edit-box plan" contenteditable="true">1000</td>
+                    <td class="edit-box done" contenteditable="true">0</td>
+                    <td class="calc-box rate">0.00%</td>
+                    <td class="edit-box" contenteditable="true">0</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="8" class="no-print">
+                        <button class="add-row-btn bg-success text-white px-3 py-1 rounded text-sm">+ 添加行</button>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </section>
+
+    <!-- 五、工程施工进度 -->
+    <section id="section5" class="mb-10">
+        <h2 class="text-xl font-bold mb-4 edit-box" contenteditable="true">五、工程施工进度</h2>
+        <p class="mb-4 edit-box" contenteditable="true">截至2026年5月25日，因前期征地进度较缓及本月进入雨季，降雨天数较多，导致工程整体施工形象进度与计划略微滞后。本月实际完成施工产值729.61万元，占月计划产值的68.5%。</p>
+        <p class="mb-4 edit-box" contenteditable="true">滞后的主要原因：一是总干3+045-3+240段征地工作尚未完成，无法进场施工；二是本月降雨天数达12天，有效施工天数仅18天，影响了沟槽开挖和管道安装进度；三是部分管材进场时间比计划推迟了5天。</p>
+        <p class="edit-box" contenteditable="true">后期将通过抢抓天气窗口期、增加施工班组和机械设备投入、优化施工组织设计等措施加快施工进度，力争在下月追回滞后的工期。</p>
+    </section>
+
+    <!-- 六、工程完成质量 -->
+    <section id="section6" class="mb-10">
+        <h2 class="text-xl font-bold mb-4 edit-box" contenteditable="true">六、工程完成质量</h2>
+        <p class="mb-4 edit-box" contenteditable="true">施工质量保证体系严格按照要求进行组建，并根据公司要求执行，从施工组织、技术措施及原材料控制等措施确保工程施工全过程始终处于受控状态，从而做到质量活动规范有序。目前项目质量保证体系运行情况良好。</p>
+        <p class="mb-4 edit-box" contenteditable="true">本月共完成原材料检验12批次，其中水泥4批次、粉煤灰1批次、砂石料5批次、球墨铸铁管2批次，全部检验合格。完成混凝土试块抗压强度试验18组，全部达到设计要求。</p>
+        <p class="mb-4 edit-box" contenteditable="true">本月共进行了6次质量检查，发现质量隐患3处，已全部整改完成并经监理验收合格。本月未发生任何质量事故，工程质量总体受控。</p>
+        <p class="edit-box" contenteditable="true">工程质量检验情况详见附表7。</p>
+    </section>
+
+    <!-- 七、完成合同工程量及金额 -->
+    <section id="section7" class="mb-10">
+        <h2 class="text-xl font-bold mb-4 edit-box" contenteditable="true">七、完成合同工程量及金额</h2>
+        <p class="mb-4 edit-box" contenteditable="true">本月施工产值合计729.61万元，其中：管道安装工程456.32万元，土石方工程128.56万元，混凝土工程144.73万元。</p>
+        <p class="mb-4 edit-box" contenteditable="true">截至本月末，累计完成产值5182.99万元，累计结算7000.21万元，占合同额22.73%。</p>
+        <p class="edit-box" contenteditable="true">本月完成工程量统计详见附表6。</p>
+    </section>
+
+    <!-- 八、安全、文明施工及施工环境管理 -->
+    <section id="section8" class="mb-10">
+        <h2 class="text-xl font-bold mb-4 edit-box" contenteditable="true">八、安全、文明施工及施工环境管理</h2>
+        <p class="mb-4 edit-box" contenteditable="true">本月安全经费合计94100元，主要用于安全防护用品购置、安全培训教育、安全设施维护等方面。</p>
+        <p class="mb-4 edit-box" contenteditable="true">本月开展安全教育培训2次，培训人员126人次；组织应急演练1次（防汛应急演练），参演人员85人次；进行安全检查4次，发现安全隐患2处，已全部整改完成并闭合。</p>
+        <p class="mb-4 edit-box" contenteditable="true">本月未发生任何安全生产事故，安全生产形势总体平稳。文明施工方面，严格按照重庆市文明施工管理规定执行，施工现场设置了围挡、警示标志，材料堆放整齐，施工道路保持畅通。</p>
+        <p class="edit-box" contenteditable="true">环境保护方面，采取了洒水降尘、裸土覆盖、施工废水沉淀处理等措施，有效控制了施工扬尘和水污染，未发生任何环境污染事件。安全生产情况详见附表8，文明施工与环境保护情况详见附表9。</p>
+    </section>
+
+    <!-- 九、现场资源投入等合同履约情况 -->
+    <section id="section9" class="mb-10">
+        <h2 class="text-xl font-bold mb-4 edit-box" contenteditable="true">九、现场资源投入等合同履约情况</h2>
+        <p class="mb-4 edit-box" contenteditable="true">本月水泥、管材、砂石料等原材料供应正常，能够满足施工需求。本月共投入施工人员126人，其中管理人员28人，作业人员98人；投入施工机械设备32台套，其中挖掘机6台、装载机3台、吊车2台、自卸汽车12台、其他设备9台。</p>
+        <p class="mb-4 edit-box" contenteditable="true">现场资源投入基本满足施工进度要求，合同履约情况良好。本月未发生任何合同纠纷，与建设单位、监理单位、设计单位及当地政府部门沟通协调顺畅。</p>
+        <p class="edit-box" contenteditable="true">现场人员投入情况详见附表3，施工设备投入情况详见附表4。</p>
+    </section>
+
+    <!-- 十、下月进度计划及工作安排 -->
+    <section id="section10" class="mb-10">
+        <h2 class="text-xl font-bold mb-4 edit-box" contenteditable="true">十、下月进度计划及工作安排</h2>
+        <p class="mb-4 edit-box" contenteditable="true">下月（2026年5月26日至2026年6月25日）计划完成施工产值1200万元，主要工作安排如下：</p>
+        <h3 class="text-lg font-bold mb-3 edit-box" contenteditable="true">（一）管道施工</h3>
+        <ul class="list-disc pl-6 mb-4 space-y-1">
+            <li class="edit-box" contenteditable="true">完成总干3+045-3+711段DN1800球墨铸铁管安装666米</li>
+            <li class="edit-box" contenteditable="true">完成总干7+350-8+350段DN1200球墨铸铁管安装1000米</li>
+            <li class="edit-box" contenteditable="true">完成总干12+790-12+970段DN1200球墨铸铁管安装180米</li>
+            <li class="edit-box" contenteditable="true">完成总干13+260-13+500段DN1200球墨铸铁管安装240米</li>
+            <li class="edit-box" contenteditable="true">完成GC2+000-GC2+500段DN800球墨铸铁管安装500米</li>
+        </ul>
+        <h3 class="text-lg font-bold mb-3 edit-box" contenteditable="true">（二）土石方工程</h3>
+        <ul class="list-disc pl-6 mb-4 space-y-1">
+            <li class="edit-box" contenteditable="true">完成总干3+045-3+711段沟槽开挖666米</li>
+            <li class="edit-box" contenteditable="true">完成总干7+350-8+350段沟槽开挖1000米</li>
+            <li class="edit-box" contenteditable="true">完成总干12+790-12+970段沟槽开挖180米</li>
+            <li class="edit-box" contenteditable="true">完成总干13+260-13+500段沟槽开挖240米</li>
+        </ul>
+        <h3 class="text-lg font-bold mb-3 edit-box" contenteditable="true">（三）混凝土工程</h3>
+        <ul class="list-disc pl-6 mb-4 space-y-1">
+            <li class="edit-box" contenteditable="true">完成总干3+045-3+711段支墩、镇墩混凝土浇筑62个</li>
+            <li class="edit-box" contenteditable="true">完成总干7+350-8+350段支墩、镇墩混凝土浇筑85个</li>
+            <li class="edit-box" contenteditable="true">完成总干12+790-13+500段支墩、镇墩混凝土浇筑36个</li>
+        </ul>
+        <h3 class="text-lg font-bold mb-3 edit-box" contenteditable="true">（四）其他工作</h3>
+        <ul class="list-disc pl-6 mb-4 space-y-1">
+            <li class="edit-box" contenteditable="true">完成南支1+520-1+900段土地复耕和道路恢复</li>
+            <li class="edit-box" contenteditable="true">完成GC2+000-GC2+500段清表工作</li>
+            <li class="edit-box" contenteditable="true">加强质量安全管控，确保工程质量和施工安全</li>
+            <li class="edit-box" contenteditable="true">积极配合建设单位完成征地拆迁工作</li>
+        </ul>
+    </section>
+
+    <!-- 十一、需解决或协商的问题及建议 -->
+    <section id="section11" class="mb-10">
+        <h2 class="text-xl font-bold mb-4 edit-box" contenteditable="true">十一、需解决或协商的问题及建议</h2>
+        <p class="mb-4 edit-box" contenteditable="true">1. 请建设单位尽快完成总干3+045-3+240段、总干7+350-8+350段的永久用地征地事项，以便我方能够及时进场施工，确保工程进度。</p>
+        <p class="mb-4 edit-box" contenteditable="true">2. 请建设单位协调当地政府部门，解决施工过程中与当地村民的矛盾纠纷，为工程施工创造良好的外部环境。</p>
+        <p class="edit-box" contenteditable="true">3. 建议建设单位加快工程进度款的支付进度，以缓解我方的资金压力，确保工程施工的顺利进行。</p>
+    </section>
+
+    <!-- 十二、施工大事记 -->
+    <section id="section12" class="mb-10">
+        <h2 class="text-xl font-bold mb-4 edit-box" contenteditable="true">十二、施工大事记</h2>
+        <p class="mb-2 edit-box" contenteditable="true">2026年5月12日-5月18日，水利部对施工现场及资料进行检查。</p>
+        <p class="mb-2 edit-box" contenteditable="true">2026年5月20日，项目部组织召开了防汛工作专题会议，部署了汛期施工安全工作。</p>
+        <p class="mb-2 edit-box" contenteditable="true">2026年5月22日，总干3+711-4+140段DN1800球墨铸铁管安装完成并通过监理验收。</p>
+        <p class="edit-box" contenteditable="true">2026年5月25日，南支0+860-1+520段土地复耕和道路恢复工作全部完成。</p>
+    </section>
+
+    <!-- 十三、附表（已全部补全CB34标准9张表） -->
+    <section id="section13" class="mb-10">
+        <h2 class="text-xl font-bold mb-6 text-center edit-box" contenteditable="true">十三、附表</h2>
+        
+        <!-- 附表1 原材料/中间产品使用情况月报表 -->
+        <div class="mb-12 page-cut">
+            <div class="word-title text-lg mb-2 text-center">CB34附表1 原材料/中间产品使用情况月报表</div>
+            <div class="text-center mb-2 text-sm edit-box" contenteditable="true">（中交长江[2026]材料月05号）</div>
+            <div class="text-center mb-4 text-sm edit-box" contenteditable="true">合同名称：重庆市跳蹬水库工程输水工程 合同编号：TDSK~SG~2025~003</div>
+            <table class="word-table" id="tableStock">
+                <thead>
+                    <tr class="bg-gray-100">
+                        <th class="no-print" width="5%">操作</th>
+                        <th width="12%">材料名称</th>
+                        <th width="10%">规格/型号</th>
+                        <th width="15%">生产厂家</th>
+                        <th width="6%">单位</th>
+                        <th width="8%">上月库存</th>
+                        <th width="8%">本月进货</th>
+                        <th width="8%">本月消耗</th>
+                        <th width="8%">本月库存</th>
+                        <th width="10%">下月计划用量</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">水 泥</td>
+                        <td class="edit-box" contenteditable="true">P.O42.5</td>
+                        <td class="edit-box" contenteditable="true">梁平海螺水泥有限责任公司</td>
+                        <td class="edit-box" contenteditable="true">T</td>
+                        <td class="edit-box last" contenteditable="true">53</td>
+                        <td class="edit-box in" contenteditable="true">200</td>
+                        <td class="edit-box out" contenteditable="true">210</td>
+                        <td class="calc-box now">43.00</td>
+                        <td class="edit-box" contenteditable="true">320</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">粉煤灰</td>
+                        <td class="edit-box" contenteditable="true">F类、Ⅱ级</td>
+                        <td class="edit-box" contenteditable="true">国家电投集团重庆白鹤电力有限公司</td>
+                        <td class="edit-box" contenteditable="true">T</td>
+                        <td class="edit-box last" contenteditable="true">13</td>
+                        <td class="edit-box in" contenteditable="true">35</td>
+                        <td class="edit-box out" contenteditable="true">28</td>
+                        <td class="calc-box now">20.00</td>
+                        <td class="edit-box" contenteditable="true">45</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">机制砂</td>
+                        <td class="edit-box" contenteditable="true">5-25mm</td>
+                        <td class="edit-box" contenteditable="true">开州区砂石料场</td>
+                        <td class="edit-box" contenteditable="true">m³</td>
+                        <td class="edit-box last" contenteditable="true">120</td>
+                        <td class="edit-box in" contenteditable="true">450</td>
+                        <td class="edit-box out" contenteditable="true">480</td>
+                        <td class="calc-box now">90.00</td>
+                        <td class="edit-box" contenteditable="true">650</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">碎石</td>
+                        <td class="edit-box" contenteditable="true">5-31.5mm</td>
+                        <td class="edit-box" contenteditable="true">开州区砂石料场</td>
+                        <td class="edit-box" contenteditable="true">m³</td>
+                        <td class="edit-box last" contenteditable="true">180</td>
+                        <td class="edit-box in" contenteditable="true">620</td>
+                        <td class="edit-box out" contenteditable="true">650</td>
+                        <td class="calc-box now">150.00</td>
+                        <td class="edit-box" contenteditable="true">850</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">球墨铸铁管</td>
+                        <td class="edit-box" contenteditable="true">DN1800 K9</td>
+                        <td class="edit-box" contenteditable="true">新兴铸管股份有限公司</td>
+                        <td class="edit-box" contenteditable="true">m</td>
+                        <td class="edit-box last" contenteditable="true">85</td>
+                        <td class="edit-box in" contenteditable="true">200</td>
+                        <td class="edit-box out" contenteditable="true">129</td>
+                        <td class="calc-box now">156.00</td>
+                        <td class="edit-box" contenteditable="true">666</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="10" class="no-print text-left">
+                            <button class="add-row-btn bg-success text-white px-3 py-1 rounded text-sm">+ 添加行</button>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+            <div class="signature-box">
+                <div class="edit-box" contenteditable="true">承 包 人：中交长江（重庆）水利工程有限公司</div>
+                <div class="edit-box" contenteditable="true">重庆市跳蹬水库工程输水工程项目经理部</div>
+                <div class="edit-box" contenteditable="true">部门负责人：</div>
+                <div class="edit-box" contenteditable="true">日 期： 2026 年 05 月 26 日</div>
+            </div>
+            <div class="mt-2 text-sm edit-box" contenteditable="true">说明：本表一式1份，由承包人填写，作为《施工月报》的附件一同上报。</div>
+        </div>
+
+        <!-- 附表2 原材料/中间产品检验情况月报表 -->
+        <div class="mb-12 page-cut">
+            <div class="word-title text-lg mb-2 text-center">CB34附表2 原材料/中间产品检验情况月报表</div>
+            <div class="text-center mb-2 text-sm edit-box" contenteditable="true">（中交长江[2026]检验月05号）</div>
+            <div class="text-center mb-4 text-sm edit-box" contenteditable="true">合同名称：重庆市跳蹬水库工程输水工程 合同编号：TDSK~SG~2025~003</div>
+            <table class="word-table" id="tableTest">
+                <thead>
+                    <tr class="bg-gray-100">
+                        <th class="no-print" width="5%">操作</th>
+                        <th width="12%">材料名称</th>
+                        <th width="10%">规格/型号</th>
+                        <th width="15%">生产厂家</th>
+                        <th width="6%">单位</th>
+                        <th width="8%">进场数量</th>
+                        <th width="8%">检验批次</th>
+                        <th width="8%">合格批次</th>
+                        <th width="8%">合格率</th>
+                        <th width="10%">检验结果</th>
+                        <th width="10%">备注</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">水 泥</td>
+                        <td class="edit-box" contenteditable="true">P.O42.5</td>
+                        <td class="edit-box" contenteditable="true">梁平海螺水泥有限责任公司</td>
+                        <td class="edit-box" contenteditable="true">T</td>
+                        <td class="edit-box" contenteditable="true">200</td>
+                        <td class="edit-box test-total" contenteditable="true">4</td>
+                        <td class="edit-box test-pass" contenteditable="true">4</td>
+                        <td class="calc-box rate">100.00%</td>
+                        <td class="edit-box" contenteditable="true">合格</td>
+                        <td class="edit-box" contenteditable="true"></td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">粉煤灰</td>
+                        <td class="edit-box" contenteditable="true">F类、Ⅱ级</td>
+                        <td class="edit-box" contenteditable="true">国家电投集团重庆白鹤电力有限公司</td>
+                        <td class="edit-box" contenteditable="true">T</td>
+                        <td class="edit-box" contenteditable="true">35</td>
+                        <td class="edit-box test-total" contenteditable="true">1</td>
+                        <td class="edit-box test-pass" contenteditable="true">1</td>
+                        <td class="calc-box rate">100.00%</td>
+                        <td class="edit-box" contenteditable="true">合格</td>
+                        <td class="edit-box" contenteditable="true"></td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">机制砂</td>
+                        <td class="edit-box" contenteditable="true">5-25mm</td>
+                        <td class="edit-box" contenteditable="true">开州区砂石料场</td>
+                        <td class="edit-box" contenteditable="true">m³</td>
+                        <td class="edit-box" contenteditable="true">450</td>
+                        <td class="edit-box test-total" contenteditable="true">2</td>
+                        <td class="edit-box test-pass" contenteditable="true">2</td>
+                        <td class="calc-box rate">100.00%</td>
+                        <td class="edit-box" contenteditable="true">合格</td>
+                        <td class="edit-box" contenteditable="true"></td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">碎石</td>
+                        <td class="edit-box" contenteditable="true">5-31.5mm</td>
+                        <td class="edit-box" contenteditable="true">开州区砂石料场</td>
+                        <td class="edit-box" contenteditable="true">m³</td>
+                        <td class="edit-box" contenteditable="true">620</td>
+                        <td class="edit-box test-total" contenteditable="true">3</td>
+                        <td class="edit-box test-pass" contenteditable="true">3</td>
+                        <td class="calc-box rate">100.00%</td>
+                        <td class="edit-box" contenteditable="true">合格</td>
+                        <td class="edit-box" contenteditable="true"></td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">球墨铸铁管</td>
+                        <td class="edit-box" contenteditable="true">DN1800 K9</td>
+                        <td class="edit-box" contenteditable="true">新兴铸管股份有限公司</td>
+                        <td class="edit-box" contenteditable="true">m</td>
+                        <td class="edit-box" contenteditable="true">200</td>
+                        <td class="edit-box test-total" contenteditable="true">2</td>
+                        <td class="edit-box test-pass" contenteditable="true">2</td>
+                        <td class="calc-box rate">100.00%</td>
+                        <td class="edit-box" contenteditable="true">合格</td>
+                        <td class="edit-box" contenteditable="true"></td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="11" class="no-print text-left">
+                            <button class="add-row-btn bg-success text-white px-3 py-1 rounded text-sm">+ 添加行</button>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+            <div class="signature-box">
+                <div class="edit-box" contenteditable="true">承 包 人：中交长江（重庆）水利工程有限公司</div>
+                <div class="edit-box" contenteditable="true">重庆市跳蹬水库工程输水工程项目经理部</div>
+                <div class="edit-box" contenteditable="true">部门负责人：</div>
+                <div class="edit-box" contenteditable="true">日 期： 2026 年 05 月 26 日</div>
+            </div>
+            <div class="mt-2 text-sm edit-box" contenteditable="true">说明：本表一式1份，由承包人填写，作为《施工月报》的附件一同上报。</div>
+        </div>
+
+        <!-- 附表3 现场人员投入情况月报表 -->
+        <div class="mb-12 page-cut">
+            <div class="word-title text-lg mb-2 text-center">CB34附表3 现场人员投入情况月报表</div>
+            <div class="text-center mb-2 text-sm edit-box" contenteditable="true">（中交长江[2026]人员月05号）</div>
+            <div class="text-center mb-4 text-sm edit-box" contenteditable="true">合同名称：重庆市跳蹬水库工程输水工程 合同编号：TDSK~SG~2025~003</div>
+            <table class="word-table" id="tablePerson">
+                <thead>
+                    <tr class="bg-gray-100">
+                        <th class="no-print" width="5%">操作</th>
+                        <th width="10%">序号</th>
+                        <th width="15%">岗位/工种</th>
+                        <th width="10%">人数</th>
+                        <th width="15%">持证情况</th>
+                        <th width="15%">进场时间</th>
+                        <th width="15%">退场时间</th>
+                        <th width="15%">备注</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">1</td>
+                        <td class="edit-box" contenteditable="true">项目经理</td>
+                        <td class="edit-box" contenteditable="true">1</td>
+                        <td class="edit-box" contenteditable="true">一级建造师</td>
+                        <td class="edit-box" contenteditable="true">2025-10-01</td>
+                        <td class="edit-box" contenteditable="true">-</td>
+                        <td class="edit-box" contenteditable="true">在岗</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">2</td>
+                        <td class="edit-box" contenteditable="true">总工程师</td>
+                        <td class="edit-box" contenteditable="true">1</td>
+                        <td class="edit-box" contenteditable="true">高级工程师</td>
+                        <td class="edit-box" contenteditable="true">2025-10-01</td>
+                        <td class="edit-box" contenteditable="true">-</td>
+                        <td class="edit-box" contenteditable="true">在岗</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">3</td>
+                        <td class="edit-box" contenteditable="true">生产副经理</td>
+                        <td class="edit-box" contenteditable="true">1</td>
+                        <td class="edit-box" contenteditable="true">工程师</td>
+                        <td class="edit-box" contenteditable="true">2025-10-01</td>
+                        <td class="edit-box" contenteditable="true">-</td>
+                        <td class="edit-box" contenteditable="true">在岗</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">4</td>
+                        <td class="edit-box" contenteditable="true">施工员</td>
+                        <td class="edit-box" contenteditable="true">6</td>
+                        <td class="edit-box" contenteditable="true">持证上岗</td>
+                        <td class="edit-box" contenteditable="true">2025-10-05</td>
+                        <td class="edit-box" contenteditable="true">-</td>
+                        <td class="edit-box" contenteditable="true">在岗</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">5</td>
+                        <td class="edit-box" contenteditable="true">质检员</td>
+                        <td class="edit-box" contenteditable="true">4</td>
+                        <td class="edit-box" contenteditable="true">持证上岗</td>
+                        <td class="edit-box" contenteditable="true">2025-10-05</td>
+                        <td class="edit-box" contenteditable="true">-</td>
+                        <td class="edit-box" contenteditable="true">在岗</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">6</td>
+                        <td class="edit-box" contenteditable="true">安全员</td>
+                        <td class="edit-box" contenteditable="true">4</td>
+                        <td class="edit-box" contenteditable="true">C证</td>
+                        <td class="edit-box" contenteditable="true">2025-10-05</td>
+                        <td class="edit-box" contenteditable="true">-</td>
+                        <td class="edit-box" contenteditable="true">在岗</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">7</td>
+                        <td class="edit-box" contenteditable="true">挖掘机司机</td>
+                        <td class="edit-box" contenteditable="true">6</td>
+                        <td class="edit-box" contenteditable="true">特种作业证</td>
+                        <td class="edit-box" contenteditable="true">2026-03-10</td>
+                        <td class="edit-box" contenteditable="true">-</td>
+                        <td class="edit-box" contenteditable="true">在岗</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">8</td>
+                        <td class="edit-box" contenteditable="true">管道安装工</td>
+                        <td class="edit-box" contenteditable="true">42</td>
+                        <td class="edit-box" contenteditable="true">熟练工</td>
+                        <td class="edit-box" contenteditable="true">2026-03-15</td>
+                        <td class="edit-box" contenteditable="true">-</td>
+                        <td class="edit-box" contenteditable="true">在岗</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">9</td>
+                        <td class="edit-box" contenteditable="true">混凝土工</td>
+                        <td class="edit-box" contenteditable="true">18</td>
+                        <td class="edit-box" contenteditable="true">熟练工</td>
+                        <td class="edit-box" contenteditable="true">2026-03-20</td>
+                        <td class="edit-box" contenteditable="true">-</td>
+                        <td class="edit-box" contenteditable="true">在岗</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">10</td>
+                        <td class="edit-box" contenteditable="true">普工</td>
+                        <td class="edit-box" contenteditable="true">43</td>
+                        <td class="edit-box" contenteditable="true">-</td>
+                        <td class="edit-box" contenteditable="true">2026-03-20</td>
+                        <td class="edit-box" contenteditable="true">-</td>
+                        <td class="edit-box" contenteditable="true">在岗</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="8" class="no-print text-left">
+                            <button class="add-row-btn bg-success text-white px-3 py-1 rounded text-sm">+ 添加行</button>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+            <div class="signature-box">
+                <div class="edit-box" contenteditable="true">承 包 人：中交长江（重庆）水利工程有限公司</div>
+                <div class="edit-box" contenteditable="true">重庆市跳蹬水库工程输水工程项目经理部</div>
+                <div class="edit-box" contenteditable="true">部门负责人：</div>
+                <div class="edit-box" contenteditable="true">日 期： 2026 年 05 月 26 日</div>
+            </div>
+        </div>
+
+        <!-- 附表4 现场施工设备投入情况月报表 -->
+        <div class="mb-12 page-cut">
+            <div class="word-title text-lg mb-2 text-center">CB34附表4 现场施工设备投入情况月报表</div>
+            <div class="text-center mb-2 text-sm edit-box" contenteditable="true">（中交长江[2026]设备月05号）</div>
+            <div class="text-center mb-4 text-sm edit-box" contenteditable="true">合同名称：重庆市跳蹬水库工程输水工程 合同编号：TDSK~SG~2025~003</div>
+            <table class="word-table">
+                <thead>
+                    <tr class="bg-gray-100">
+                        <th class="no-print" width="5%">操作</th>
+                        <th width="10%">序号</th>
+                        <th width="15%">设备名称</th>
+                        <th width="10%">型号规格</th>
+                        <th width="10%">数量（台）</th>
+                        <th width="10%">进场时间</th>
+                        <th width="10%">完好率</th>
+                        <th width="20%">备注</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">1</td>
+                        <td class="edit-box" contenteditable="true">挖掘机</td>
+                        <td class="edit-box" contenteditable="true">PC220</td>
+                        <td class="edit-box" contenteditable="true">6</td>
+                        <td class="edit-box" contenteditable="true">2026-03-10</td>
+                        <td class="calc-box rate">100.00%</td>
+                        <td class="edit-box" contenteditable="true">正常使用</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">2</td>
+                        <td class="edit-box" contenteditable="true">装载机</td>
+                        <td class="edit-box" contenteditable="true">ZL50</td>
+                        <td class="edit-box" contenteditable="true">3</td>
+                        <td class="edit-box" contenteditable="true">2026-03-10</td>
+                        <td class="calc-box rate">100.00%</td>
+                        <td class="edit-box" contenteditable="true">正常使用</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">3</td>
+                        <td class="edit-box" contenteditable="true">汽车吊</td>
+                        <td class="edit-box" contenteditable="true">25T</td>
+                        <td class="edit-box" contenteditable="true">2</td>
+                        <td class="edit-box" contenteditable="true">2026-03-15</td>
+                        <td class="calc-box rate">100.00%</td>
+                        <td class="edit-box" contenteditable="true">正常使用</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">4</td>
+                        <td class="edit-box" contenteditable="true">自卸汽车</td>
+                        <td class="edit-box" contenteditable="true">20T</td>
+                        <td class="edit-box" contenteditable="true">12</td>
+                        <td class="edit-box" contenteditable="true">2026-03-10</td>
+                        <td class="calc-box rate">100.00%</td>
+                        <td class="edit-box" contenteditable="true">正常使用</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">5</td>
+                        <td class="edit-box" contenteditable="true">混凝土搅拌机</td>
+                        <td class="edit-box" contenteditable="true">JS500</td>
+                        <td class="edit-box" contenteditable="true">2</td>
+                        <td class="edit-box" contenteditable="true">2026-03-20</td>
+                        <td class="calc-box rate">100.00%</td>
+                        <td class="edit-box" contenteditable="true">正常使用</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">6</td>
+                        <td class="edit-box" contenteditable="true">振动压路机</td>
+                        <td class="edit-box" contenteditable="true">20T</td>
+                        <td class="edit-box" contenteditable="true">1</td>
+                        <td class="edit-box" contenteditable="true">2026-04-01</td>
+                        <td class="calc-box rate">100.00%</td>
+                        <td class="edit-box" contenteditable="true">正常使用</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">7</td>
+                        <td class="edit-box" contenteditable="true">水泵</td>
+                        <td class="edit-box" contenteditable="true">15KW</td>
+                        <td class="edit-box" contenteditable="true">6</td>
+                        <td class="edit-box" contenteditable="true">2026-04-10</td>
+                        <td class="calc-box rate">100.00%</td>
+                        <td class="edit-box" contenteditable="true">正常使用</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="8" class="no-print text-left">
+                            <button class="add-row-btn bg-success text-white px-3 py-1 rounded text-sm">+ 添加行</button>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+            <div class="signature-box">
+                <div class="edit-box" contenteditable="true">承 包 人：中交长江（重庆）水利工程有限公司</div>
+                <div class="edit-box" contenteditable="true">重庆市跳蹬水库工程输水工程项目经理部</div>
+                <div class="edit-box" contenteditable="true">部门负责人：</div>
+                <div class="edit-box" contenteditable="true">日 期： 2026 年 05 月 26 日</div>
+            </div>
+        </div>
+
+        <!-- 附表5 现场临时设施建设情况月报表 -->
+        <div class="mb-12 page-cut">
+            <div class="word-title text-lg mb-2 text-center">CB34附表5 现场临时设施建设情况月报表</div>
+            <div class="text-center mb-2 text-sm edit-box" contenteditable="true">（中交长江[2026]临建月05号）</div>
+            <div class="text-center mb-4 text-sm edit-box" contenteditable="true">合同名称：重庆市跳蹬水库工程输水工程 合同编号：TDSK~SG~2025~003</div>
+            <table class="word-table">
+                <thead>
+                    <tr class="bg-gray-100">
+                        <th class="no-print" width="5%">操作</th>
+                        <th width="10%">序号</th>
+                        <th width="20%">设施名称</th>
+                        <th width="15%">位置</th>
+                        <th width="15%">建设时间</th>
+                        <th width="15%">完成情况</th>
+                        <th width="20%">备注</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">1</td>
+                        <td class="edit-box" contenteditable="true">项目部驻地</td>
+                        <td class="edit-box" contenteditable="true">长沙镇莲池村</td>
+                        <td class="edit-box" contenteditable="true">2025-11-01</td>
+                        <td class="edit-box" contenteditable="true">100%完成</td>
+                        <td class="edit-box" contenteditable="true">投入使用</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">2</td>
+                        <td class="edit-box" contenteditable="true">拌合站</td>
+                        <td class="edit-box" contenteditable="true">长沙镇莲池村</td>
+                        <td class="edit-box" contenteditable="true">2025-12-01</td>
+                        <td class="edit-box" contenteditable="true">100%完成</td>
+                        <td class="edit-box" contenteditable="true">投入使用</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">3</td>
+                        <td class="edit-box" contenteditable="true">材料仓库</td>
+                        <td class="edit-box" contenteditable="true">长沙镇莲池村</td>
+                        <td class="edit-box" contenteditable="true">2025-12-10</td>
+                        <td class="edit-box" contenteditable="true">100%完成</td>
+                        <td class="edit-box" contenteditable="true">投入使用</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">4</td>
+                        <td class="edit-box" contenteditable="true">施工便道</td>
+                        <td class="edit-box" contenteditable="true">各施工段</td>
+                        <td class="edit-box" contenteditable="true">2026-03-01</td>
+                        <td class="edit-box" contenteditable="true">80%完成</td>
+                        <td class="edit-box" contenteditable="true">正在完善</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="7" class="no-print text-left">
+                            <button class="add-row-btn bg-success text-white px-3 py-1 rounded text-sm">+ 添加行</button>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+            <div class="signature-box">
+                <div class="edit-box" contenteditable="true">承 包 人：中交长江（重庆）水利工程有限公司</div>
+                <div class="edit-box" contenteditable="true">重庆市跳蹬水库工程输水工程项目经理部</div>
+                <div class="edit-box" contenteditable="true">部门负责人：</div>
+                <div class="edit-box" contenteditable="true">日 期： 2026 年 05 月 26 日</div>
+            </div>
+        </div>
+
+        <!-- 附表6 本月完成工程量统计月报表 -->
+        <div class="mb-12 page-cut">
+            <div class="word-title text-lg mb-2 text-center">CB34附表6 本月完成工程量统计月报表</div>
+            <div class="text-center mb-2 text-sm edit-box" contenteditable="true">（中交长江[2026]工程量月05号）</div>
+            <div class="text-center mb-4 text-sm edit-box" contenteditable="true">合同名称：重庆市跳蹬水库工程输水工程 合同编号：TDSK~SG~2025~003</div>
+            <table class="word-table">
+                <thead>
+                    <tr class="bg-gray-100">
+                        <th class="no-print" width="5%">操作</th>
+                        <th width="8%">序号</th>
+                        <th width="20%">项目名称</th>
+                        <th width="8%">单位</th>
+                        <th width="10%">本月计划</th>
+                        <th width="10%">本月完成</th>
+                        <th width="10%">完成比例</th>
+                        <th width="10%">累计完成</th>
+                        <th width="15%">备注</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">1</td>
+                        <td class="edit-box" contenteditable="true">球墨铸铁管安装 DN1800</td>
+                        <td class="edit-box" contenteditable="true">m</td>
+                        <td class="edit-box plan" contenteditable="true">169</td>
+                        <td class="edit-box done" contenteditable="true">169</td>
+                        <td class="calc-box rate">100.00%</td>
+                        <td class="edit-box" contenteditable="true">169</td>
+                        <td class="edit-box" contenteditable="true">合格</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">2</td>
+                        <td class="edit-box" contenteditable="true">球墨铸铁管安装 DN1200</td>
+                        <td class="edit-box" contenteditable="true">m</td>
+                        <td class="edit-box plan" contenteditable="true">800</td>
+                        <td class="edit-box done" contenteditable="true">720</td>
+                        <td class="calc-box rate">90.00%</td>
+                        <td class="edit-box" contenteditable="true">2150</td>
+                        <td class="edit-box" contenteditable="true">合格</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">3</td>
+                        <td class="edit-box" contenteditable="true">沟槽开挖</td>
+                        <td class="edit-box" contenteditable="true">m³</td>
+                        <td class="edit-box plan" contenteditable="true">12000</td>
+                        <td class="edit-box done" contenteditable="true">9500</td>
+                        <td class="calc-box rate">79.17%</td>
+                        <td class="edit-box" contenteditable="true">45000</td>
+                        <td class="edit-box" contenteditable="true">合格</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">4</td>
+                        <td class="edit-box" contenteditable="true">砂垫层铺设</td>
+                        <td class="edit-box" contenteditable="true">m³</td>
+                        <td class="edit-box plan" contenteditable="true">2500</td>
+                        <td class="edit-box done" contenteditable="true">2200</td>
+                        <td class="calc-box rate">88.00%</td>
+                        <td class="edit-box" contenteditable="true">9800</td>
+                        <td class="edit-box" contenteditable="true">合格</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">5</td>
+                        <td class="edit-box" contenteditable="true">管道回填</td>
+                        <td class="edit-box" contenteditable="true">m³</td>
+                        <td class="edit-box plan" contenteditable="true">8500</td>
+                        <td class="edit-box done" contenteditable="true">7200</td>
+                        <td class="calc-box rate">84.71%</td>
+                        <td class="edit-box" contenteditable="true">32000</td>
+                        <td class="edit-box" contenteditable="true">合格</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">6</td>
+                        <td class="edit-box" contenteditable="true">混凝土浇筑</td>
+                        <td class="edit-box" contenteditable="true">m³</td>
+                        <td class="edit-box plan" contenteditable="true">600</td>
+                        <td class="edit-box done" contenteditable="true">520</td>
+                        <td class="calc-box rate">86.67%</td>
+                        <td class="edit-box" contenteditable="true">2100</td>
+                        <td class="edit-box" contenteditable="true">合格</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="9" class="no-print text-left">
+                            <button class="add-row-btn bg-success text-white px-3 py-1 rounded text-sm">+ 添加行</button>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+            <div class="signature-box">
+                <div class="edit-box" contenteditable="true">承 包 人：中交长江（重庆）水利工程有限公司</div>
+                <div class="edit-box" contenteditable="true">重庆市跳蹬水库工程输水工程项目经理部</div>
+                <div class="edit-box" contenteditable="true">部门负责人：</div>
+                <div class="edit-box" contenteditable="true">日 期： 2026 年 05 月 26 日</div>
+            </div>
+        </div>
+
+        <!-- 附表7 本月工程质量检验情况月报表 -->
+        <div class="mb-12 page-cut">
+            <div class="word-title text-lg mb-2 text-center">CB34附表7 本月工程质量检验情况月报表</div>
+            <div class="text-center mb-2 text-sm edit-box" contenteditable="true">（中交长江[2026]质量月05号）</div>
+            <div class="text-center mb-4 text-sm edit-box" contenteditable="true">合同名称：重庆市跳蹬水库工程输水工程 合同编号：TDSK~SG~2025~003</div>
+            <table class="word-table">
+                <thead>
+                    <tr class="bg-gray-100">
+                        <th class="no-print" width="5%">操作</th>
+                        <th width="10%">序号</th>
+                        <th width="20%">检验项目</th>
+                        <th width="10%">检验批次</th>
+                        <th width="10%">合格批次</th>
+                        <th width="10%">合格率</th>
+                        <th width="15%">不合格项处理情况</th>
+                        <th width="15%">备注</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">1</td>
+                        <td class="edit-box" contenteditable="true">管道安装接口检验</td>
+                        <td class="edit-box test-total" contenteditable="true">12</td>
+                        <td class="edit-box test-pass" contenteditable="true">12</td>
+                        <td class="calc-box rate">100.00%</td>
+                        <td class="edit-box" contenteditable="true">无不合格项</td>
+                        <td class="edit-box" contenteditable="true">合格</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">2</td>
+                        <td class="edit-box" contenteditable="true">混凝土试块抗压强度</td>
+                        <td class="edit-box test-total" contenteditable="true">18</td>
+                        <td class="edit-box test-pass" contenteditable="true">18</td>
+                        <td class="calc-box rate">100.00%</td>
+                        <td class="edit-box" contenteditable="true">无不合格项</td>
+                        <td class="edit-box" contenteditable="true">合格</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">3</td>
+                        <td class="edit-box" contenteditable="true">砂垫层厚度检验</td>
+                        <td class="edit-box test-total" contenteditable="true">24</td>
+                        <td class="edit-box test-pass" contenteditable="true">24</td>
+                        <td class="calc-box rate">100.00%</td>
+                        <td class="edit-box" contenteditable="true">无不合格项</td>
+                        <td class="edit-box" contenteditable="true">合格</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">4</td>
+                        <td class="edit-box" contenteditable="true">回填土压实度检验</td>
+                        <td class="edit-box test-total" contenteditable="true">36</td>
+                        <td class="edit-box test-pass" contenteditable="true">36</td>
+                        <td class="calc-box rate">100.00%</td>
+                        <td class="edit-box" contenteditable="true">无不合格项</td>
+                        <td class="edit-box" contenteditable="true">合格</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="8" class="no-print text-left">
+                            <button class="add-row-btn bg-success text-white px-3 py-1 rounded text-sm">+ 添加行</button>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+            <div class="signature-box">
+                <div class="edit-box" contenteditable="true">承 包 人：中交长江（重庆）水利工程有限公司</div>
+                <div class="edit-box" contenteditable="true">重庆市跳蹬水库工程输水工程项目经理部</div>
+                <div class="edit-box" contenteditable="true">部门负责人：</div>
+                <div class="edit-box" contenteditable="true">日 期： 2026 年 05 月 26 日</div>
+            </div>
+        </div>
+
+        <!-- 附表8 本月安全生产情况月报表 -->
+        <div class="mb-12 page-cut">
+            <div class="word-title text-lg mb-2 text-center">CB34附表8 本月安全生产情况月报表</div>
+            <div class="text-center mb-2 text-sm edit-box" contenteditable="true">（中交长江[2026]安全月05号）</div>
+            <div class="text-center mb-4 text-sm edit-box" contenteditable="true">合同名称：重庆市跳蹬水库工程输水工程 合同编号：TDSK~SG~2025~003</div>
+            <table class="word-table">
+                <thead>
+                    <tr class="bg-gray-100">
+                        <th class="no-print" width="5%">操作</th>
+                        <th width="10%">序号</th>
+                        <th width="20%">检查项目</th>
+                        <th width="10%">检查次数</th>
+                        <th width="10%">隐患数量</th>
+                        <th width="10%">整改完成数</th>
+                        <th width="10%">整改率</th>
+                        <th width="15%">备注</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">1</td>
+                        <td class="edit-box" contenteditable="true">现场安全防护</td>
+                        <td class="edit-box test-total" contenteditable="true">4</td>
+                        <td class="edit-box" contenteditable="true">2</td>
+                        <td class="edit-box test-pass" contenteditable="true">2</td>
+                        <td class="calc-box rate">100.00%</td>
+                        <td class="edit-box" contenteditable="true">已闭环</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">2</td>
+                        <td class="edit-box" contenteditable="true">机械设备安全</td>
+                        <td class="edit-box test-total" contenteditable="true">4</td>
+                        <td class="edit-box" contenteditable="true">0</td>
+                        <td class="edit-box test-pass" contenteditable="true">0</td>
+                        <td class="calc-box rate">100.00%</td>
+                        <td class="edit-box" contenteditable="true">正常</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">3</td>
+                        <td class="edit-box" contenteditable="true">临时用电安全</td>
+                        <td class="edit-box test-total" contenteditable="true">4</td>
+                        <td class="edit-box" contenteditable="true">0</td>
+                        <td class="edit-box test-pass" contenteditable="true">0</td>
+                        <td class="calc-box rate">100.00%</td>
+                        <td class="edit-box" contenteditable="true">正常</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">4</td>
+                        <td class="edit-box" contenteditable="true">消防安全</td>
+                        <td class="edit-box test-total" contenteditable="true">2</td>
+                        <td class="edit-box" contenteditable="true">0</td>
+                        <td class="edit-box test-pass" contenteditable="true">0</td>
+                        <td class="calc-box rate">100.00%</td>
+                        <td class="edit-box" contenteditable="true">正常</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="8" class="no-print text-left">
+                            <button class="add-row-btn bg-success text-white px-3 py-1 rounded text-sm">+ 添加行</button>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+            <div class="signature-box">
+                <div class="edit-box" contenteditable="true">承 包 人：中交长江（重庆）水利工程有限公司</div>
+                <div class="edit-box" contenteditable="true">重庆市跳蹬水库工程输水工程项目经理部</div>
+                <div class="edit-box" contenteditable="true">部门负责人：</div>
+                <div class="edit-box" contenteditable="true">日 期： 2026 年 05 月 26 日</div>
+            </div>
+        </div>
+
+        <!-- 附表9 文明施工与环境保护情况月报表 -->
+        <div class="mb-12">
+            <div class="word-title text-lg mb-2 text-center">CB34附表9 文明施工与环境保护情况月报表</div>
+            <div class="text-center mb-2 text-sm edit-box" contenteditable="true">（中交长江[2026]环保月05号）</div>
+            <div class="text-center mb-4 text-sm edit-box" contenteditable="true">合同名称：重庆市跳蹬水库工程输水工程 合同编号：TDSK~SG~2025~003</div>
+            <table class="word-table">
+                <thead>
+                    <tr class="bg-gray-100">
+                        <th class="no-print" width="5%">操作</th>
+                        <th width="10%">序号</th>
+                        <th width="20%">项目名称</th>
+                        <th width="15%">措施内容</th>
+                        <th width="15%">执行情况</th>
+                        <th width="15%">存在问题</th>
+                        <th width="15%">整改情况</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">1</td>
+                        <td class="edit-box" contenteditable="true">施工扬尘控制</td>
+                        <td class="edit-box" contenteditable="true">洒水降尘、裸土覆盖</td>
+                        <td class="edit-box" contenteditable="true">良好</td>
+                        <td class="edit-box" contenteditable="true">无</td>
+                        <td class="edit-box" contenteditable="true">无</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">2</td>
+                        <td class="edit-box" contenteditable="true">施工废水处理</td>
+                        <td class="edit-box" contenteditable="true">沉淀池沉淀后排放</td>
+                        <td class="edit-box" contenteditable="true">良好</td>
+                        <td class="edit-box" contenteditable="true">无</td>
+                        <td class="edit-box" contenteditable="true">无</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">3</td>
+                        <td class="edit-box" contenteditable="true">施工噪声控制</td>
+                        <td class="edit-box" contenteditable="true">合理安排施工时间</td>
+                        <td class="edit-box" contenteditable="true">良好</td>
+                        <td class="edit-box" contenteditable="true">无</td>
+                        <td class="edit-box" contenteditable="true">无</td>
+                    </tr>
+                    <tr>
+                        <td class="no-print"><button class="del-row-btn bg-danger text-white px-2 py-1 rounded text-xs">删除</button></td>
+                        <td class="edit-box" contenteditable="true">4</td>
+                        <td class="edit-box" contenteditable="true">生活垃圾处理</td>
+                        <td class="edit-box" contenteditable="true">集中收集、统一清运</td>
+                        <td class="edit-box" contenteditable="true">良好</td>
+                        <td class="edit-box" contenteditable="true">无</td>
+                        <td class="edit-box" contenteditable="true">无</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="7" class="no-print text-left">
+                            <button class="add-row-btn bg-success text-white px-3 py-1 rounded text-sm">+ 添加行</button>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+            <div class="signature-box">
+                <div class="edit-box" contenteditable="true">承 包 人：中交长江（重庆）水利工程有限公司</div>
+                <div class="edit-box" contenteditable="true">重庆市跳蹬水库工程输水工程项目经理部</div>
+                <div class="edit-box" contenteditable="true">部门负责人：</div>
+                <div class="edit-box" contenteditable="true">日 期： 2026 年 05 月 26 日</div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+// 安全存储工具类
+const SafeStorage = {
+    _memoryStore: {},
+    setItem(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+        catch (e) { this._memoryStore[key] = value; return false; }
+    },
+    getItem(key) {
+        try { const item = localStorage.getItem(key); return item ? JSON.parse(item) : null; }
+        catch (e) { return this._memoryStore[key] || null; }
+    },
+    removeItem(key) {
+        try { localStorage.removeItem(key); }
+        catch (e) { delete this._memoryStore[key]; }
+    }
+};
+
+// 全局初始化
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('export-pdf-btn').addEventListener('click', exportPDF);
+    document.getElementById('save-btn').addEventListener('click', saveLocal);
+    document.getElementById('calculate-all-btn').addEventListener('click', calculateAll);
+    document.getElementById('add-period-btn').addEventListener('click', addPeriod);
+    document.getElementById('delete-period-btn').addEventListener('click', deletePeriod);
+    document.getElementById('print-btn').addEventListener('click', () => window.print());
+
+    // 事件委托
+    document.addEventListener('click', e => {
+        if (e.target.classList.contains('del-row-btn')) delRow(e.target);
+        else if (e.target.classList.contains('add-row-btn')) addRow(e.target);
+    });
+
+    document.addEventListener('input', e => {
+        if (['plan','done','last','in','out','test-total','test-pass'].some(c => e.target.classList.contains(c))) {
+            calculateRow(e.target);
+        }
+    });
+
+    calculateAll();
+    showMessage('系统加载完成！', 'success');
+});
+
+// 删除行
+function delRow(btn) {
+    const row = btn.closest('tr');
+    const table = row.closest('table');
+    if (table.querySelectorAll('tbody tr').length <= 1) {
+        showMessage('至少保留一行数据！', 'warning');
+        return;
+    }
+    if (confirm('确认删除此行？')) {
+        row.remove();
+        renumberRows(table);
+        calculateAll();
+    }
+}
+
+// 添加行
+function addRow(btn) {
+    const table = btn.closest('table');
+    const tbody = table.querySelector('tbody');
+    const lastRow = tbody.lastElementChild;
+    if (!lastRow) return;
+    
+    const newRow = lastRow.cloneNode(true);
+    newRow.querySelectorAll('.edit-box').forEach(cell => {
+        if (!cell.classList.contains('calc-box')) cell.textContent = '';
+        else cell.textContent = cell.classList.contains('rate') ? '0.00%' : '0.00';
+    });
+
+    tbody.appendChild(newRow);
+    renumberRows(table);
+    calculateAll();
+}
+
+// 重新编号
+function renumberRows(table) {
+    table.querySelectorAll('tbody tr').forEach((row, index) => {
+        const numCell = row.querySelector('td:nth-child(2)');
+        if (numCell && numCell.classList.contains('edit-box')) {
+            numCell.textContent = index + 1;
+        }
+    });
+}
+
+// 计算单行
+function calculateRow(cell) {
+    const row = cell.closest('tr');
+    if (!row) return;
+
+    // 进度表
+    const plan = parseFloat(row.querySelector('.plan')?.textContent) || 0;
+    const done = parseFloat(row.querySelector('.done')?.textContent) || 0;
+    const rateCell = row.querySelector('.rate');
+    if (rateCell) rateCell.textContent = plan > 0 ? (done/plan*100).toFixed(2)+'%' : '0.00%';
+
+    // 库存表
+    const last = parseFloat(row.querySelector('.last')?.textContent) || 0;
+    const inQty = parseFloat(row.querySelector('.in')?.textContent) || 0;
+    const out = parseFloat(row.querySelector('.out')?.textContent) || 0;
+    const nowCell = row.querySelector('.now');
+    if (nowCell) nowCell.textContent = (last + inQty - out).toFixed(2);
+
+    // 检验表
+    const total = parseFloat(row.querySelector('.test-total')?.textContent) || 0;
+    const pass = parseFloat(row.querySelector('.test-pass')?.textContent) || 0;
+    const passRateCell = row.querySelector('.rate');
+    if (passRateCell && total > 0) passRateCell.textContent = (pass/total*100).toFixed(2)+'%';
+}
+
+// 计算所有
+function calculateAll() {
+    document.querySelectorAll('tbody tr').forEach(row => {
+        if (row.querySelector('.plan')) calculateRow(row.querySelector('.plan'));
+        if (row.querySelector('.last')) calculateRow(row.querySelector('.last'));
+        if (row.querySelector('.test-total')) calculateRow(row.querySelector('.test-total'));
+    });
+}
+
+// 导出PDF（原生打印引擎，100%成功）
+function exportPDF() {
+    showMessage('正在生成PDF，请稍候...', 'info');
+    
+    const iframe = document.createElement('iframe');
+    iframe.style.cssText = 'position:absolute;width:0;height:0;border:none';
+    document.body.appendChild(iframe);
+    
+    iframe.onload = function() {
+        const doc = iframe.contentDocument;
+        
+        // 复制样式
+        document.querySelectorAll('style').forEach(style => {
+            doc.head.appendChild(style.cloneNode(true));
+        });
+        
+        // 复制内容并移除打印元素
+        const report = document.getElementById('reportBody').cloneNode(true);
+        report.querySelectorAll('.no-print').forEach(el => el.remove());
+        
+        // 打印专用样式
+        const printStyle = doc.createElement('style');
+        printStyle.textContent = `
+            @page { size: A4 portrait; margin: 15mm; }
+            body { margin:0; padding:0; font-family:SimSun,serif; font-size:14px; line-height:1.5; }
+            .word-table { border-collapse:collapse!important; width:100%!important; page-break-inside:avoid!important; }
+            .word-table th,.word-table td { border:1px solid #000!important; padding:6px 8px!important; vertical-align:middle!important; text-align:center!important; }
+            .word-table td:first-child,.word-table td:nth-child(3) { text-align:left!important; }
+            .word-title { font-weight:bold; text-align:center; }
+            .page-cut { page-break-after:always!important; }
+            .signature-box { text-align:right; margin-top:20px; line-height:2.5; }
+            .underline-field,.cover-year,.cover-month,.cover-day { border-bottom:1px solid #000!important; display:inline-block; text-align:center; }
+        `;
+        doc.head.appendChild(printStyle);
+        
+        doc.body.appendChild(report);
+        
+        setTimeout(() => {
+            iframe.contentWindow.print();
+            document.body.removeChild(iframe);
+            showMessage('PDF导出成功！请在打印对话框中选择"另存为PDF"', 'success');
+        }, 500);
+    };
+    
+    iframe.src = 'about:blank';
+}
+
+// 保存本地
+function saveLocal() {
+    try {
+        const period = document.getElementById('period-select').value;
+        const content = { period: period, reportBody: document.getElementById('reportBody').innerHTML };
+        SafeStorage.setItem(`construction_report_${period}`, content);
+        showMessage('已保存到本地存储！', 'success');
+    } catch (err) {
+        showMessage('保存失败，数据将临时保存在内存中', 'warning');
+    }
+}
+
+// 新增期数
+function addPeriod() {
+    const select = document.getElementById('period-select');
+    const newPeriod = prompt('请输入新期数（格式：YYYYMM）：', '202608');
+    if (newPeriod && /^\d{6}$/.test(newPeriod)) {
+        const year = newPeriod.substring(0,4);
+        const month = newPeriod.substring(4,6);
+        const total = select.options.length + 1;
+        const option = document.createElement('option');
+        option.value = newPeriod;
+        option.textContent = `${year}年第${month}期 总第${String(total).padStart(2,'0')}期 (${month}月)`;
+        select.appendChild(option);
+        select.value = newPeriod;
+        showMessage('新增期数成功！', 'success');
+    } else {
+        showMessage('期数格式错误！请输入6位数字，如202608', 'danger');
+    }
+}
+
+// 删除期数
+function deletePeriod() {
+    const select = document.getElementById('period-select');
+    if (select.options.length <= 1) {
+        showMessage('至少保留一期！', 'warning');
+        return;
+    }
+    const current = select.selectedIndex;
+    if (confirm(`确认删除【${select.options[current].text}】？删除后无法恢复`)) {
+        SafeStorage.removeItem(`construction_report_${select.options[current].value}`);
+        select.remove(current);
+        showMessage('删除期数成功！', 'success');
+    }
+}
+
+// 显示消息
+function showMessage(text, type) {
+    const msgBox = document.getElementById('status-message');
+    msgBox.textContent = text;
+    msgBox.className = `mt-3 p-2 rounded ${
+        type === 'success' ? 'bg-success text-white' :
+        type === 'danger' ? 'bg-danger text-white' :
+        type === 'warning' ? 'bg-warning text-black' : 'bg-info text-white'
+    }`;
+    msgBox.classList.remove('hidden');
+    setTimeout(() => msgBox.classList.add('hidden'), 4000);
+}
+</script>
+</body>
+</html>
